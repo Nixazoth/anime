@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnimeStream Lite V2</title>
+<style>
+body { margin:0; font-family: Arial; background:#0d0d0d; color:#fff; }
+header { padding:12px; text-align:center; background:#181818; font-size:18px; }
+.container { padding:10px; }
+select, button { width:100%; padding:10px; margin-bottom:10px; border:none; border-radius:6px; }
+video { width:100%; max-height:220px; background:black; }
+.episodes { max-height:200px; overflow-y:auto; }
+.epBtn { display:block; width:100%; padding:8px; margin-bottom:5px; background:#1f1f1f; border:none; color:#fff; border-radius:6px; }
+.active { background:#444; }
+</style>
+</head>
+<body>
+
+<header>B The Beginning - Lite V2</header>
+
+<div class="container">
+
+<select id="season" onchange="loadEpisodes()">
+<option value="1">Saison 1</option>
+<option value="2">Saison 2</option>
+</select>
+
+<div class="episodes" id="episodes"></div>
+
+<video id="player" controls preload="none"></video>
+
+<button onclick="nextEpisode()">▶️ Episode suivant</button>
+
+</div>
+
+<script>
+const data = {
+1: [
+{ title: "Episode 1", url: "https://videos2.sendvid.com/0c/31/8b4b10nc.mp4?validfrom=1777829512&validto=1777843912&rate=250k&ip=88.168.57.37&hash=mS%2BP6Ee2hnu4IYaH%2BGZgOBvtTwU%3D" },
+{ title: "Episode 2", url: "https://videos2.sendvid.com/5c/17/7oh9ypjv.mp4?validfrom=1777829894&validto=1777844294&rate=250k&ip=88.168.57.37&hash=TlXLxSDdjA1Rl468zwbCxylgl9Y%3D" },
+{ title: "Episode 3", url: "https://videos2.sendvid.com/d2/ec/wtjm5sf2.mp4?validfrom=1777829921&validto=1777844321&rate=250k&ip=88.168.57.37&hash=xYVdoVIhM%2FFsBTZ%2FFPRc3oApWK4%3D" },
+{ title: "Episode 4", url: "https://videos2.sendvid.com/91/c9/ibzx197e.mp4?validfrom=1777829949&validto=1777844349&rate=250k&ip=88.168.57.37&hash=3wgMFJ7gRXcgEsKhaN3ehK8JSv0%3D" },
+{ title: "Episode 5", url: "https://videos2.sendvid.com/f8/75/1x3udhny.mp4?validfrom=1777829969&validto=1777844369&rate=250k&ip=88.168.57.37&hash=43irVz1X3pnEQQVZUO0r2Ij2g2c%3D" },
+{ title: "Episode 6", url: "https://videos2.sendvid.com/f5/93/dvgv5hm7.mp4?validfrom=1777829992&validto=1777844392&rate=250k&ip=88.168.57.37&hash=Q86pB4d0Ogn1r8I6K7sa3dE3GD0%3D" },
+{ title: "Episode 7", url: "https://videos2.sendvid.com/c8/9d/m5k5idx9.mp4?validfrom=1777830023&validto=1777844423&rate=250k&ip=88.168.57.37&hash=kkh8C7dZclMwkAKqvN3xlTCrxUs%3D" },
+{ title: "Episode 8", url: "https://videos2.sendvid.com/86/b6/yvrc5o61.mp4?validfrom=1777830056&validto=1777844456&rate=250k&ip=88.168.57.37&hash=tb%2FSB1IY51xPHHFU31pvFFbtPy8%3D" },
+{ title: "Episode 9", url: "https://videos2.sendvid.com/75/60/aypyn8gk.mp4?validfrom=1777830078&validto=1777844478&rate=250k&ip=88.168.57.37&hash=BfQHQdcu4c2hoCcfzcBDS8KLGOw%3D" },
+{ title: "Episode 10", url: "https://videos2.sendvid.com/f1/fc/k6xtkovh.mp4?validfrom=1777830098&validto=1777844498&rate=250k&ip=88.168.57.37&hash=57JIuU2b%2F8PF71rfWp177o5YUgU%3D" },
+{ title: "Episode 11", url: "https://videos2.sendvid.com/c9/6b/ysxpf5i5.mp4?validfrom=1777830118&validto=1777844518&rate=250k&ip=88.168.57.37&hash=3y7ukPk0KmHQ8T9mjOGsH88WaMA%3D" },
+{ title: "Episode 12", url: "https://videos2.sendvid.com/ed/f8/6selobf4.mp4?validfrom=1777830139&validto=1777844539&rate=250k&ip=88.168.57.37&hash=g57oJqZ82HPRu3RG%2FDujI8cTgcY%3D" }
+],
+2: [ { title: "Episode 1", url: "" } ]
+};
+
+let currentEpisode = 0;
+
+function loadEpisodes() {
+let season = document.getElementById('season').value;
+let container = document.getElementById('episodes');
+container.innerHTML = '';
+
+data[season].forEach((ep, i) => {
+let btn = document.createElement('button');
+btn.className = 'epBtn';
+btn.textContent = ep.title;
+btn.onclick = () => playEpisode(i);
+container.appendChild(btn);
+});
+
+playEpisode(0);
+}
+
+function playEpisode(index) {
+let season = document.getElementById('season').value;
+let player = document.getElementById('player');
+currentEpisode = index;
+
+player.src = data[season][index].url;
+
+localStorage.setItem('ep', index);
+localStorage.setItem('season', season);
+}
+
+function nextEpisode() {
+let season = document.getElementById('season').value;
+if (currentEpisode + 1 < data[season].length) {
+playEpisode(currentEpisode + 1);
+}
+}
+
+// sauvegarde temps
+const player = document.getElementById('player');
+player.addEventListener('timeupdate', () => {
+localStorage.setItem('time', player.currentTime);
+});
+
+player.addEventListener('loadedmetadata', () => {
+let savedTime = localStorage.getItem('time');
+if (savedTime) player.currentTime = savedTime;
+});
+
+// auto next
+player.addEventListener('ended', nextEpisode);
+
+// restore
+window.onload = () => {
+let s = localStorage.getItem('season') || 1;
+document.getElementById('season').value = s;
+loadEpisodes();
+let ep = localStorage.getItem('ep');
+if (ep) playEpisode(ep);
+};
+</script>
+
+</body>
+</html>
